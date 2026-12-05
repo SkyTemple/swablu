@@ -1,0 +1,52 @@
+{% include 'head.html' %}
+<h1>{{ jam["motto"] }} - Your Votes</h1>
+You can use this form to choose your top 3 hacks for this jam. You can cast a gold vote (worth 3 points), a silver vote (worth 2 points),
+and a bronze vote (worth 1 point). You can only cast one type of vote per hack.
+You can change your votes as many times as you want until the voting period is over.
+{% if error_multiple_votes %}
+<div class="red">
+    <span>Error: You cannot cast two different types of votes for the same hack.</span>
+</div>
+{% end %}
+{% if error_invalid_input %}
+<div class="red">
+    <span>Error: Your votes are not valid. Please double-check your choices.</span>
+</div>
+{% end %}
+{% if saved %}
+<div class="success">Your votes have been saved!</div>
+{% end %}
+<div class="form">
+    <form action="/jam/{{ jam_key }}/vote" method="post" enctype="multipart/form-data">
+        <label for="gold">
+            Gold vote (3 points):
+            <select name="gold" id="gold">
+                <option value="" {% if not votes["gold"] %}selected{% end %}>(Not cast)</option>
+                {% for hack_key, hack_name in hacks.items() %}
+                    <option value="{{ hack_key }}" {% if votes["gold"] == hack_key %}selected{% end %}>{{ hack_name }}</option>
+                {% end %}
+            </select>
+        </label>
+        <label for="silver">
+            Silver vote (2 points):
+            <select name="silver" id="silver">
+                <option value="" {% if not votes["silver"] %}selected{% end %}>(Not cast)</option>
+                {% for hack_key, hack_name in hacks.items() %}
+                    <option value="{{ hack_key }}" {% if votes["silver"] == hack_key %}selected{% end %}>{{ hack_name }}</option>
+                {% end %}
+            </select>
+        </label>
+        <label for="bronze">
+            Bronze vote (1 point):
+            <select name="bronze" id="bronze">
+                <option value="" {% if not votes["bronze"] %}selected{% end %}>(Not cast)</option>
+                {% for hack_key, hack_name in hacks.items() %}
+                    <option value="{{ hack_key }}" {% if votes["bronze"] == hack_key %}selected{% end %}>{{ hack_name }}</option>
+                {% end %}
+            </select>
+        </label>
+        <button type="submit">Vote</button>
+    </form>
+    <a href="/jam/{{ jam_key }}">← Back to jam page</a>
+</div>
+{% include 'foot.html' %}

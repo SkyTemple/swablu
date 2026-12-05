@@ -189,6 +189,24 @@ def jam_exists(dbcon, key):
     return cursor.fetchone() is not None
 
 
+def get_jam_votes(dbcon, jam_key, user_id):
+    cursor = db_cursor(dbcon, dictionary=True, buffered=True)
+    sql = f"SELECT amount, hack FROM `{TABLE_NAME_JAM_VOTES}` WHERE jam = %s AND user_id = %s"
+    cursor.execute(sql, (
+        jam_key, user_id,
+    ))
+    result = {}
+    for row in cursor.fetchall():
+        if row["amount"] == 1:
+            result["bronze"] = row["hack"]
+        elif row["amount"] == 2:
+            result["silver"] = row["hack"]
+        elif row["amount"] == 3:
+            result["gold"] = row["hack"]
+    cursor.close()
+    return result
+
+
 def create_jam(dbcon, jam_key, config):
     cursor = db_cursor(dbcon)
     sql = f"INSERT INTO {TABLE_NAME_JAM} (`key`, `config`) VALUES(%s, %s)"
@@ -209,11 +227,21 @@ def update_jam(dbcon, jam_key, config):
     cursor.close()
 
 
-def vote_jam(dbcon, jam_key, user_id, hack):
+def add_jam_vote(dbcon, jam_key, user_id, hack, amount):
     cursor = db_cursor(dbcon)
-    sql = f"INSERT INTO {TABLE_NAME_JAM_VOTES} (user_id, jam, hack) VALUES(%s, %s, %s) ON DUPLICATE KEY UPDATE hack=%s"
+    sql = f"INSERT INTO {TABLE_NAME_JAM_VOTES} (user_id, jam, hack, amount) VALUES(%s, %s, %s, %s) ON DUPLICATE KEY UPDATE hack=%s"
     cursor.execute(sql, (
-        user_id, jam_key, hack, hack
+        user_id, jam_key, hack, amount, hack
+    ))
+    dbcon.commit()
+    cursor.close()
+
+
+def remove_jam_vote(dbcon, jam_key, user_id, amount):
+    cursor = db_cursor(dbcon)
+    sql = f"DELETE FROM {TABLE_NAME_JAM_VOTES} WHERE user_id = %s AND jam = %s AND amount = %s"
+    cursor.execute(sql, (
+        user_id, jam_key, amount
     ))
     dbcon.commit()
     cursor.close()
@@ -362,8 +390,9 @@ if not check_table_exists(database, TABLE_NAME_JAM_VOTES):
     CREATE TABLE `{TABLE_NAME_JAM_VOTES}` (
         `user_id` BIGINT(30) unsigned,
         `jam` VARCHAR(80) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
+        `amount` INT unsigned NOT NULL,
         `hack` VARCHAR(80) CHARACTER SET utf8 COLLATE utf8_bin NOT NULL,
-        PRIMARY KEY (`user_id`, `jam`)
+        PRIMARY KEY (`user_id`, `jam`, `amount`)
     );
     """)
     dbcur.close()

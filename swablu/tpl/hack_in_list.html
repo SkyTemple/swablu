@@ -16,11 +16,6 @@
                     <div class="featured"><span>Featured in <a href="/jam/{{fjam['key']}}">"{{fjam['name']}}" Hack Event</a>.</span></div>
                 {% end %}
             {% end %}
-            {% if jam and jam['voting_enabled'] and key is not None %}
-            <div class="vote-now">
-                <a href="/jam/{{jam_key}}/vote/{{ key }}"><div class="btn" style="background-color: #ffdfdf; border-color: #f00;"><img src="/static/images/logo/vote.png"> VOTE NOW</div></a>
-            </div>
-            {% end %}
             <div class="description-text">
                 <p>{% for line in hack['description'] %}
                 {{ line }}<br>

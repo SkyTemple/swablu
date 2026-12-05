@@ -431,10 +431,6 @@ tbody tr td {
     display: inline;
 }
 
-.hack-listing .hack-content .vote-now {
-    margin-top: 20px;
-}
-
 .hack-listing .hack-content .description {
     flex-basis: 100%;
 }
@@ -655,6 +651,10 @@ figure figcaption:before {
 
 #main_links {
     margin-bottom: 40px;
+}
+
+.vote-now {
+    margin-bottom: 60px;
 }
 
 @media only screen and (max-width: 1200px) {

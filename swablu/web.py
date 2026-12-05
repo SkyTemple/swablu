@@ -22,8 +22,10 @@ from tornado import httputil
 
 from swablu.config import discord_client, database, AUTHORIZATION_BASE_URL, OAUTH2_REDIRECT_URI, OAUTH2_CLIENT_ID, \
     OAUTH2_CLIENT_SECRET, TOKEN_URL, API_BASE_URL, DISCORD_GUILD_IDS, DISCORD_ADMIN_ROLES, get_rom_hacks, \
-    regenerate_htaccess, DISCORD_CHANNEL_HACKS, update_hack, get_rom_hack, get_jam, vote_jam, discord_writes_enabled, \
-    get_jams, get_rom_hack_img, DISCORD_JAM_JURY_ROLE, get_hack_authors, update_hack_authors
+    regenerate_htaccess, DISCORD_CHANNEL_HACKS, update_hack, get_rom_hack, get_jam, add_jam_vote, \
+    discord_writes_enabled, \
+    get_jams, get_rom_hack_img, DISCORD_JAM_JURY_ROLE, get_hack_authors, update_hack_authors, get_jam_votes, \
+    remove_jam_vote
 from swablu.discord_util import regenerate_message, has_role, get_usernames, get_hack_author_names_str
 from swablu.hack_type import get_hack_type_str
 from swablu.specific.translate_webhook import TranslateHookHandler
@@ -394,38 +396,110 @@ class JamVoteHandler(AuthenticatedHandler):
 
     async def do_get(self, **kwargs):
         jam = None
-        hack = None
         try:
-            hack = get_rom_hack(self.db, kwargs['hack_id'])
             jam = get_jam(self.db, kwargs['jam_key'])
         except Exception as ex:
             logger.warning("Jam vote error.", exc_info=ex)
 
-        if jam is None or hack is None:
+        if jam is None:
             return self.redirect('https://skytemple.org')
+
+        voting_allowed = await self._voting_allowed(jam, self.user_id)
+        if voting_allowed == VotingAllowedStatus.ALLOWED:
+            hacks = {}
+            for hack_key in jam['hacks'].keys():
+                hack = get_rom_hack(self.db, hack_key)
+                hacks[hack_key] = hack["name"]
+
+            votes = get_jam_votes(self.db, kwargs['jam_key'], self.user_id)
+            if "gold" not in votes:
+                votes["gold"] = ""
+            if "silver" not in votes:
+                votes["silver"] = ""
+            if "bronze" not in votes:
+                votes["bronze"] = ""
+
+            await self.render('vote-form.html',
+                              jam_key=kwargs['jam_key'],
+                              title=f'SkyTemple Hack Jam - {jam["motto"]} - Voting',
+                              jam=jam,
+                              hacks=hacks,
+                              votes=votes,
+                              error_multiple_votes=bool(self.get_argument('error_multiple_votes', '')),
+                              error_invalid_input=bool(self.get_argument('error_invalid_input', '')),
+                              saved=bool(self.get_argument('saved', '')),
+                              description=jam['description'],
+                              author="SkyTemple Community")
+            return
+        elif voting_allowed == VotingAllowedStatus.NOT_ALLOWED_CLOSED:
+            return self.redirect(f'/jam/{kwargs["jam_key"]}?cannot_vote=1')
+        elif voting_allowed == VotingAllowedStatus.NOT_ALLOWED_JURY:
+            return self.redirect(f'/jam/{kwargs["jam_key"]}?cannot_vote=2')
         else:
-            voting_allowed = await self._voting_allowed(jam, self.user_id)
-            if voting_allowed == VotingAllowedStatus.ALLOWED:
-                try:
-                    vote_jam(self.db, kwargs['jam_key'], self.user_id, kwargs['hack_id'])
-                except:
-                    logger.error("Jam vote error.", exc_info=ex)
-                    raise
-                await self.render('voted_jam.html',
-                                  jam_key=kwargs['jam_key'],
-                                  title=f'SkyTemple Hack Jam - {jam["motto"]} - You voted!',
-                                  jam=jam,
-                                  hack=hack,
-                                  description=jam['description'],
-                                  author="SkyTemple Community")
-                return
-            elif voting_allowed == VotingAllowedStatus.NOT_ALLOWED_CLOSED:
-                return self.redirect(f'/jam/{kwargs["jam_key"]}?cannot_vote=1')
-            elif voting_allowed == VotingAllowedStatus.NOT_ALLOWED_JURY:
-                return self.redirect(f'/jam/{kwargs["jam_key"]}?cannot_vote=2')
+            # Fallback message
+            return self.redirect(f'/jam/{kwargs["jam_key"]}?cannot_vote=3')
+
+    async def post(self, jam_key):
+        if not await self.auth():
+            return
+
+        jam = None
+        try:
+            jam = get_jam(self.db, jam_key)
+        except Exception as ex:
+            logger.warning("Jam vote error.", exc_info=ex)
+
+        if jam is None:
+            return self.redirect('https://skytemple.org')
+
+        voting_allowed = await self._voting_allowed(jam, self.user_id)
+        if voting_allowed == VotingAllowedStatus.ALLOWED:
+            gold_vote = self.get_body_argument("gold", "")
+            silver_vote = self.get_body_argument("silver", "")
+            bronze_vote = self.get_body_argument("bronze", "")
+
+            if gold_vote != "" and gold_vote not in jam['hacks'].keys():
+                return self.redirect(f'/jam/{jam_key}/vote?error_invalid_input=1')
+            if silver_vote != "" and silver_vote not in jam['hacks'].keys():
+                return self.redirect(f'/jam/{jam_key}/vote?error_invalid_input=1')
+            if bronze_vote != "" and bronze_vote not in jam['hacks'].keys():
+                return self.redirect(f'/jam/{jam_key}/vote?error_invalid_input=1')
+
+            hacks_voted_for = []
+            if gold_vote != "":
+                hacks_voted_for.append(gold_vote)
+            if silver_vote != "":
+                hacks_voted_for.append(silver_vote)
+            if bronze_vote != "":
+                hacks_voted_for.append(bronze_vote)
+
+            if (len(hacks_voted_for) != len(set(hacks_voted_for))):
+                return self.redirect(f'/jam/{jam_key}/vote?error_multiple_votes=1')
+
+            if gold_vote == "":
+                remove_jam_vote(self.db, jam_key, self.user_id, 3)
             else:
-                # Fallback message
-                return self.redirect(f'/jam/{kwargs["jam_key"]}?cannot_vote=3')
+                add_jam_vote(self.db, jam_key, self.user_id, gold_vote, 3)
+
+            if silver_vote == "":
+                remove_jam_vote(self.db, jam_key, self.user_id, 2)
+            else:
+                add_jam_vote(self.db, jam_key, self.user_id, silver_vote, 2)
+
+            if bronze_vote == "":
+                remove_jam_vote(self.db, jam_key, self.user_id, 1)
+            else:
+                add_jam_vote(self.db, jam_key, self.user_id, bronze_vote, 1)
+
+            return self.redirect(f'/jam/{jam_key}/vote?saved=1')
+
+        elif voting_allowed == VotingAllowedStatus.NOT_ALLOWED_CLOSED:
+            return self.redirect(f'/jam/{jam_key}?cannot_vote=1')
+        elif voting_allowed == VotingAllowedStatus.NOT_ALLOWED_JURY:
+            return self.redirect(f'/jam/{jam_key}?cannot_vote=2')
+        else:
+            # Fallback message
+            return self.redirect(f'/jam/{jam_key}?cannot_vote=3')
 
     async def _voting_allowed(self, jam, user_id) -> VotingAllowedStatus:
         if 'voting_enabled' not in jam:
@@ -577,7 +651,7 @@ routes = [
     (r"/h/(?P<hack_id>[^\/]+)/?", HackEntryHandler, extra),
     (r"/himg/(?P<hack_id>[^\/]+)/(?P<img_id>\d).png", HackImageHandler, extra),
     (r"/jam/(?P<jam_key>[^\/]+)/?", JamHandler, extra),
-    (r"/jam/(?P<jam_key>[^\/]+)/vote/(?P<hack_id>[^\/]+)/?", JamVoteHandler, extra),
+    (r"/jam/(?P<jam_key>[^\/]+)/vote/?", JamVoteHandler, extra),
     (r"/edit/?", EditListHandler, extra),
     (r"/edit/(?P<hack_id>[^\/]+)/?", EditFormHandler, extra),
     (r"/translate_hook", TranslateHookHandler, extra),

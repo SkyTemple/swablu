@@ -1,17 +1,17 @@
 {% include 'head.html' %}
 {% if cannot_vote and cannot_vote == "1" %}
 <div class="red">
-    <span>Error: Voting is not currently active for this jam. Your vote was not saved.</span>
+    <span>Error: Voting is not currently active for this jam.</span>
 </div>
 {% end %}
 {% if cannot_vote and cannot_vote == "2" %}
 <div class="red">
-    <span>Error: Jury members cannot cast community votes. Your vote was not saved.</span>
+    <span>Error: Jury members cannot cast community votes.</span>
 </div>
 {% end %}
 {% if cannot_vote and cannot_vote == "3" %}
 <div class="red">
-    <span>Error: Your vote was not saved due to an unspecified error.</span>
+    <span>Error: Voting is unavailable due to an error.</span>
 </div>
 {% end %}
 <h3>SkyTemple Hack Jam</h3>
@@ -45,8 +45,11 @@
     {% else %}
     <h2>Submissions</h2>
         {% if jam['voting_enabled'] %}
-        <p class="sub">You can now vote for your favorite ROM Hack. You will need a Discord account. Each user can only vote once,
-            if you try to vote a second time, this will change your vote.</p>
+        <p class="sub">You can now vote for your favorite ROM Hacks. You will need a Discord account. Each user can choose their
+        top 3 hacks!</p>
+        <div class="vote-now">
+            <a href="/jam/{{jam_key}}/vote"><div class="btn" style="background-color: #ffdfdf; border-color: #f00;"><img src="/static/images/logo/vote.png"> VOTE NOW</div></a>
+        </div>
         {% else %}
         <p class="sub">Results will be published here soon!</p>
         {% end %}

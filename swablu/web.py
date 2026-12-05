@@ -276,6 +276,9 @@ class ListHandler(CacheableHandler):
 
     @staticmethod
     def _get_award(key, awards):
+        for x in awards['diamond'].values():
+            if key in x:
+                return 'diamond'
         for x in awards['golden'].values():
             if key in x:
                 return 'golden'
@@ -338,7 +341,7 @@ class JamHandler(CacheableHandler):
             left = list(jam['hacks'].keys())
             winners = []
             if 'awards' in jam:
-                for award, hacks in (jam['awards']['golden'] | jam['awards']['silver'] | jam['awards']['bronze']).items():
+                for award, hacks in (jam['awards']['diamond'] | jam['awards']['golden'] | jam['awards']['silver'] | jam['awards']['bronze']).items():
                     for hack in hacks:
                         if hack in left:
                             winners.append(hack)
@@ -351,7 +354,7 @@ class JamHandler(CacheableHandler):
                 hackdata[hack]['description'] = hackdata[hack]['description'].splitlines()
                 hackdata[hack]['awards'] = []
                 if 'awards' in jam:
-                    for award, hacks in (jam['awards']['golden'] | jam['awards']['silver'] | jam['awards']['bronze']).items():
+                    for award, hacks in (jam['awards']['diamond'] | jam['awards']['golden'] | jam['awards']['silver'] | jam['awards']['bronze']).items():
                         for ahack in hacks:
                             if ahack == hack:
                                 hackdata[hack]['awards'].append(award)
@@ -360,6 +363,8 @@ class JamHandler(CacheableHandler):
                 dq['author'] = "???" if member is None else member.name
             award_groups = {}
             if 'awards' in jam:
+                for award in jam['awards']['diamond'].keys():
+                    award_groups[award] = 'diamond'
                 for award in jam['awards']['golden'].keys():
                     award_groups[award] = 'golden'
                 for award in jam['awards']['silver'].keys():

@@ -460,7 +460,10 @@ tbody tr td {
     margin-left: 0px;
 }
 
-.hack-content .featured.feat-bronze:before, .hack-content .featured.feat-silver:before, .hack-content .featured.feat-golden:before {
+.hack-content .featured.feat-bronze:before,
+.hack-content .featured.feat-silver:before,
+.hack-content .featured.feat-golden:before,
+.hack-content .featured.feat-diamond:before {
     content: "";
     background-size: cover;
     width: 50px;
@@ -480,6 +483,10 @@ tbody tr td {
 
 .hack-content .featured.feat-golden:before {
     background-image: url('/static/images/golden.png');
+}
+
+.hack-content .featured.diamond:before {
+    background-image: url('/static/images/diamond.png');
 }
 
 .hack-content .featured span {
@@ -578,13 +585,16 @@ tbody tr td {
     vertical-align: middle;
 }
 
+.awards ul .diamond img {
+    height: 125px;
+    vertical-align: middle;
+    padding-right: 10px;
+}
+
 .awards ul .golden img {
     height: 100px;
     vertical-align: middle;
     padding-right: 10px;
-}
-.awards ul .golden li {
-    font-size: 3em;
 }
 
 .awards ul .silver img {
@@ -592,18 +602,13 @@ tbody tr td {
     vertical-align: middle;
     padding-right: 10px;
 }
-.awards ul .silver li {
-    font-size: 2em;
-}
 
 .awards ul .bronze img {
     height: 50px;
     vertical-align: middle;
     padding-right: 10px;
 }
-.awards ul .bronze li {
-    font-size: 1.5em;
-}
+
 figure {
     font-style: italic;
     font-weight: normal;
@@ -686,7 +691,10 @@ figure figcaption:before {
         font-size: 0.8em;
     }
 
-    .hack-content .featured.feat-bronze:before, .hack-content .featured.feat-silver:before, .hack-content .featured.feat-golden:before {
+    .hack-content .featured.feat-bronze:before,
+    .hack-content .featured.feat-silver:before,
+    .hack-content .featured.feat-golden:before,
+    .hack-content .featured.feat-diamond:before {
         margin: auto;
         display: block;
     }

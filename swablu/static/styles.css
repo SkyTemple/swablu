@@ -648,6 +648,10 @@ figure figcaption:before {
     font-size: 0.8em;
 }
 
+#main_links {
+    margin-bottom: 40px;
+}
+
 @media only screen and (max-width: 1200px) {
     .author {
         display: block;

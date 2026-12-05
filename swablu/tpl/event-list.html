@@ -1,0 +1,11 @@
+{% include 'head.html' %}
+<h1>List of Hack Events</h1>
+<p><em>Here you can find the full list of Hack Events ran by the SkyTemple community:</em></p>
+<ul>
+    {% for event in event_list %}
+    <li><a href="/jam/{{ event['key'] }}">
+        {{ event['theme'] }}
+    </a></li>
+    {% end %}
+</ul>
+{% include 'foot.html' %}

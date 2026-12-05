@@ -543,6 +543,24 @@ class EditFormHandler(AuthenticatedHandler):
         return self.redirect('/edit')
 
 
+# noinspection PyAbstractClass
+class EventListHandler(CacheableHandler):
+    async def do_get(self, **kwargs):
+        jams = get_jams(self.db)
+        event_list = []
+
+        for jam in jams:
+            event_list.append({
+                'key': jam['key'],
+                'theme': jam['motto'],
+            })
+
+        await self.render('event-list.html',
+                          title=f'SkyTemple Hack Directory',
+                          event_list=event_list,
+                          **DEFAULT_AUTHOR_DESCRIPTION)
+
+
 extra = {
     "discord_client": discord_client,
     "db": database,
@@ -558,4 +576,5 @@ routes = [
     (r"/edit/?", EditListHandler, extra),
     (r"/edit/(?P<hack_id>[^\/]+)/?", EditFormHandler, extra),
     (r"/translate_hook", TranslateHookHandler, extra),
+    (r"/events", EventListHandler, extra),
 ]

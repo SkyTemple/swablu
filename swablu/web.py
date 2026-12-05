@@ -278,18 +278,22 @@ class ListHandler(CacheableHandler):
 
     @staticmethod
     def _get_award(key, awards):
-        for x in awards['diamond'].values():
-            if key in x:
-                return 'diamond'
-        for x in awards['golden'].values():
-            if key in x:
-                return 'golden'
-        for x in awards['silver'].values():
-            if key in x:
-                return 'silver'
-        for x in awards['bronze'].values():
-            if key in x:
-                return 'bronze'
+        if "diamond" in awards:
+            for x in awards['diamond'].values():
+                if key in x:
+                    return 'diamond'
+        if "golden" in awards:
+            for x in awards['golden'].values():
+                if key in x:
+                    return 'golden'
+        if "silver" in awards:
+            for x in awards['silver'].values():
+                if key in x:
+                    return 'silver'
+        if "bronze" in awards:
+            for x in awards['bronze'].values():
+                if key in x:
+                    return 'bronze'
         return 'none'
 
 
@@ -342,8 +346,18 @@ class JamHandler(CacheableHandler):
                 jam['voting_enabled'] = False
             left = list(jam['hacks'].keys())
             winners = []
+            all_awards = {}
             if 'awards' in jam:
-                for award, hacks in (jam['awards']['diamond'] | jam['awards']['golden'] | jam['awards']['silver'] | jam['awards']['bronze']).items():
+                if 'diamond' in jam['awards']:
+                    all_awards |= jam['awards']['diamond']
+                if 'golden' in jam['awards']:
+                    all_awards |= jam['awards']['golden']
+                if 'silver' in jam['awards']:
+                    all_awards |= jam['awards']['silver']
+                if 'bronze' in jam['awards']:
+                    all_awards |= jam['awards']['bronze']
+
+                for award, hacks in all_awards.items():
                     for hack in hacks:
                         if hack in left:
                             winners.append(hack)
@@ -356,7 +370,7 @@ class JamHandler(CacheableHandler):
                 hackdata[hack]['description'] = hackdata[hack]['description'].splitlines()
                 hackdata[hack]['awards'] = []
                 if 'awards' in jam:
-                    for award, hacks in (jam['awards']['diamond'] | jam['awards']['golden'] | jam['awards']['silver'] | jam['awards']['bronze']).items():
+                    for award, hacks in all_awards.items():
                         for ahack in hacks:
                             if ahack == hack:
                                 hackdata[hack]['awards'].append(award)
@@ -365,14 +379,18 @@ class JamHandler(CacheableHandler):
                 dq['author'] = "???" if member is None else member.name
             award_groups = {}
             if 'awards' in jam:
-                for award in jam['awards']['diamond'].keys():
-                    award_groups[award] = 'diamond'
-                for award in jam['awards']['golden'].keys():
-                    award_groups[award] = 'golden'
-                for award in jam['awards']['silver'].keys():
-                    award_groups[award] = 'silver'
-                for award in jam['awards']['bronze'].keys():
-                    award_groups[award] = 'bronze'
+                if 'diamond' in jam['awards']:
+                    for award in jam['awards']['diamond'].keys():
+                        award_groups[award] = 'diamond'
+                if 'golden' in jam['awards']:
+                    for award in jam['awards']['golden'].keys():
+                        award_groups[award] = 'golden'
+                if 'silver' in jam['awards']:
+                    for award in jam['awards']['silver'].keys():
+                        award_groups[award] = 'silver'
+                if 'bronze' in jam['awards']:
+                    for award in jam['awards']['bronze'].keys():
+                        award_groups[award] = 'bronze'
             shuffle(left)
             await self.render('jam.html',
                               jam_key=kwargs['jam_key'],

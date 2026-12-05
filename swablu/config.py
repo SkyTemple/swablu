@@ -160,7 +160,7 @@ def get_hack_authors(dbcon, hack_key: str) -> list[int]:
 
 def get_jams(dbcon):
     cursor = db_cursor(dbcon, dictionary=True, buffered=True)
-    sql = f"SELECT * FROM `{TABLE_NAME_JAM}`"
+    sql = f"SELECT * FROM `{TABLE_NAME_JAM}` ORDER BY id ASC"
     cursor.execute(sql)
     rows = []
     for k in cursor.fetchall():

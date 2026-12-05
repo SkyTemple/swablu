@@ -445,6 +445,7 @@ class JamVoteHandler(AuthenticatedHandler):
                               votes=votes,
                               error_multiple_votes=bool(self.get_argument('error_multiple_votes', '')),
                               error_invalid_input=bool(self.get_argument('error_invalid_input', '')),
+                              error_cannot_vote_own=bool(self.get_argument('error_cannot_vote_own', '')),
                               saved=bool(self.get_argument('saved', '')),
                               description=jam['description'],
                               author="SkyTemple Community")
@@ -493,6 +494,10 @@ class JamVoteHandler(AuthenticatedHandler):
 
             if (len(hacks_voted_for) != len(set(hacks_voted_for))):
                 return self.redirect(f'/jam/{jam_key}/vote?error_multiple_votes=1')
+
+            author_hacks = set([h["key"] for h in get_rom_hacks(self.db, self.user_id)])
+            if len(set(hacks_voted_for).intersection(author_hacks)) != 0:
+                return self.redirect(f'/jam/{jam_key}/vote?error_cannot_vote_own=1')
 
             if gold_vote == "":
                 remove_jam_vote(self.db, jam_key, self.user_id, 3)

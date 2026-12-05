@@ -1,11 +1,16 @@
 {% include 'head.html' %}
 <h1>{{ jam["motto"] }} - Your Votes</h1>
 You can use this form to choose your top 3 hacks for this jam. You can cast a gold vote (worth 3 points), a silver vote (worth 2 points),
-and a bronze vote (worth 1 point). You can only cast one type of vote per hack.
-You can change your votes as many times as you want until the voting period is over.
+and a bronze vote (worth 1 point). You can only cast one type of vote per hack. You cannot vote for your own hack.
+<br>You can change your votes as many times as you want until the voting period is over.
 {% if error_multiple_votes %}
 <div class="red">
     <span>Error: You cannot cast two different types of votes for the same hack.</span>
+</div>
+{% end %}
+{% if error_cannot_vote_own %}
+<div class="red">
+    <span>Error: You cannot vote for your own hack.</span>
 </div>
 {% end %}
 {% if error_invalid_input %}

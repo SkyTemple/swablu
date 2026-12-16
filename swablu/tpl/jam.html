@@ -61,19 +61,23 @@
         {% end %}
     </div>
     {% end %}
-    {% if len(jam['dq']) > 0 or len(jam['dq_static']) > 0 %}
+    {% if 'dq' in jam and len(jam['dq']) > 0 or 'dq_static' in jam and len(jam['dq_static']) > 0 %}
     <h2>Disqualified</h2>
     <p class="sub">These hacks were disqualified due to breaking the rules of the event. We still want to show them to you!</p>
     <div class="hack-list">
+        {% if 'dq' in jam %}
         {% for sort_idx, hack_key in enumerate(jam['dq']) %}
             {% set hack = hackdata[hack_key] %}
             {% set key = hack_key %}
             {% include 'hack_in_list.html' %}
         {% end %}
+        {% end %}
+        {% if 'dq_static' in jam %}
         {% for sort_idx, hack_data in enumerate(jam['dq_static']) %}
             {% set hack = hack_data %}
             {% set key = None %}
             {% include 'hack_in_list.html' %}
+        {% end %}
         {% end %}
     </div>
     {% end %}

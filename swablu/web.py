@@ -363,7 +363,9 @@ class JamHandler(CacheableHandler):
                             winners.append(hack)
                             left.remove(hack)
             hackdata = {}
-            all_hacks = jam['hacks'] | jam['dq']
+            all_hacks = jam['hacks']
+            if 'dq' in jam:
+                all_hacks |= jam['dq']
             for hack in all_hacks.keys():
                 self.cache_tags.append(f'hack-{hack}')
                 hackdata[hack] = get_rom_hack(self.db, hack)

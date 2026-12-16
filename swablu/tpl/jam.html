@@ -65,7 +65,7 @@
     {% end %}
     {% if len(jam['dq']) > 0 %}
     <h2>Disqualified</h2>
-    <p class="sub">These hacks were disqualified for various reasons. We still want to show them to you!</p>
+    <p class="sub">These hacks were disqualified due to breaking the rules of the event. We still want to show them to you!</p>
     <div class="hack-list">
         {% for sort_idx, hack_data in enumerate(jam['dq']) %}
             {% set hack = hack_data %}

@@ -374,9 +374,6 @@ class JamHandler(CacheableHandler):
                         for ahack in hacks:
                             if ahack == hack:
                                 hackdata[hack]['awards'].append(award)
-            for dq in jam['dq']:
-                member = discord_client.get_user(int(dq['author']))
-                dq['author'] = "???" if member is None else member.name
             award_groups = {}
             if 'awards' in jam:
                 if 'diamond' in jam['awards']:

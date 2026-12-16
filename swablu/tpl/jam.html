@@ -33,7 +33,6 @@
         {% for sort_idx, hack_key in enumerate(winners) %}
             {% set hack = hackdata[hack_key] %}
             {% set key = hack_key %}
-            {% set jury = jam['hacks'][hack_key] %}
             {% include 'hack_in_list.html' %}
         {% end %}
     </div>
@@ -58,19 +57,22 @@
         {% for sort_idx, hack_key in enumerate(others) %}
             {% set hack = hackdata[hack_key] %}
             {% set key = hack_key %}
-            {% set jury = jam['hacks'][hack_key] %}
             {% include 'hack_in_list.html' %}
         {% end %}
     </div>
     {% end %}
-    {% if len(jam['dq']) > 0 %}
+    {% if len(jam['dq']) > 0 or len(jam['dq_static']) > 0 %}
     <h2>Disqualified</h2>
     <p class="sub">These hacks were disqualified due to breaking the rules of the event. We still want to show them to you!</p>
     <div class="hack-list">
-        {% for sort_idx, hack_data in enumerate(jam['dq']) %}
+        {% for sort_idx, hack_key in enumerate(jam['dq']) %}
+            {% set hack = hackdata[hack_key] %}
+            {% set key = hack_key %}
+            {% include 'hack_in_list.html' %}
+        {% end %}
+        {% for sort_idx, hack_data in enumerate(jam['dq_static']) %}
             {% set hack = hack_data %}
             {% set key = None %}
-            {% set jury = hack_data['jury'] %}
             {% include 'hack_in_list.html' %}
         {% end %}
     </div>

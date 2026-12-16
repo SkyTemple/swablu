@@ -363,7 +363,8 @@ class JamHandler(CacheableHandler):
                             winners.append(hack)
                             left.remove(hack)
             hackdata = {}
-            for hack in jam['hacks'].keys():
+            all_hacks = jam['hacks'] | jam['dq']
+            for hack in all_hacks.keys():
                 self.cache_tags.append(f'hack-{hack}')
                 hackdata[hack] = get_rom_hack(self.db, hack)
                 hackdata[hack]['author'] = get_hack_author_names_str(database, hack)
@@ -396,7 +397,8 @@ class JamHandler(CacheableHandler):
                               cannot_vote=self.get_argument('cannot_vote', ''),
                               winners=winners,
                               others=left,
-                              hackdata=hackdata, award_groups=award_groups,
+                              hackdata=hackdata,
+                              award_groups=award_groups,
                               description=jam['description'],
                               author="SkyTemple Community")
             return
